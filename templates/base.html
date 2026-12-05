@@ -1,0 +1,14 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}نظام تسجيل الطلاب{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body><main class="shell">
+<header class="top"><img src="{{ url_for('static', filename='university-logo.png') }}" alt="شعار جامعة الزهراوي" class="logo">
+<div><div class="uni">جامعة الزهراوي</div><div class="sub">نظام التسجيل الإلكتروني عبر QR</div></div>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+<footer>إعداد وتنفيذ: <strong>المهندس علي حسن جواد</strong></footer>
+</main></body></html>

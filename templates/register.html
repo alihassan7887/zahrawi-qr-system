@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block title %}تسجيل طالب | جامعة الزهراوي{% endblock %}
+{% block content %}
+<section class="card">
+<div class="eyebrow">بوابة الطلاب</div><h1>تسجيل الحضور / البيانات</h1>
+<p class="muted">يرجى إدخال معلوماتك بدقة. لن تُلتقط صورة إلا بعد موافقتك وتشغيل الكاميرا بنفسك.</p>
+<form method="post" action="{{ url_for('register') }}" id="regForm">
+<label>الاسم الكامل</label><input name="full_name" required maxlength="120" placeholder="اكتب اسمك الكامل">
+<label>القسم</label><input name="department" required maxlength="120" value="هندسة الأمن السيبراني">
+<label>المرحلة الدراسية</label><select name="stage" required><option value="">اختر المرحلة</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select>
+<div class="consent"><label class="check"><input type="checkbox" id="consent" name="photo_consent" value="yes" required> أوافق على استخدام الكاميرا والتقاط صورتي لهذا التسجيل.</label></div>
+<div class="camera">
+<video id="video" autoplay playsinline hidden></video><canvas id="canvas" hidden></canvas>
+<button type="button" class="secondary" id="cameraBtn" disabled>تشغيل الكاميرا</button>
+<button type="button" class="secondary" id="captureBtn" hidden>التقاط الصورة</button>
+<p class="muted small" id="cameraMsg">بعد الموافقة، اضغط تشغيل الكاميرا ثم التقاط الصورة. يمكنك إكمال التسجيل دون صورة إذا اخترت عدم تشغيلها.</p>
+</div>
+<input type="hidden" name="photo_data" id="photoData">
+<button class="primary" type="submit">إتمام التسجيل</button>
+</form></section>
+<script>
+const consent=document.getElementById('consent'), cameraBtn=document.getElementById('cameraBtn');
+const captureBtn=document.getElementById('captureBtn'), video=document.getElementById('video');
+const canvas=document.getElementById('canvas'), photoData=document.getElementById('photoData');
+const msg=document.getElementById('cameraMsg'); let stream=null;
+consent.addEventListener('change',()=>cameraBtn.disabled=!consent.checked);
+cameraBtn.addEventListener('click',async()=>{
+ if(!consent.checked) return;
+ try { stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+ video.srcObject=stream; video.hidden=false; captureBtn.hidden=false; cameraBtn.hidden=true;
+ msg.textContent='الكاميرا تعمل الآن بموافقتك. اضغط التقاط الصورة عند الاستعداد.';
+ } catch(e){ msg.textContent='تعذر تشغيل الكاميرا. يمكنك إكمال التسجيل دون صورة.'; }
+});
+captureBtn.addEventListener('click',()=>{
+ canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+ canvas.getContext('2d').drawImage(video,0,0);
+ photoData.value=canvas.toDataURL('image/jpeg',0.82);
+ msg.textContent='تم التقاط الصورة. يمكنك إتمام التسجيل.';
+ if(stream) stream.getTracks().forEach(t=>t.stop());
+ video.hidden=true; captureBtn.hidden=true;
+});
+document.getElementById('regForm').addEventListener('submit',()=>{
+ if(stream) stream.getTracks().forEach(t=>t.stop());
+});
+</script>
+{% endblock %}

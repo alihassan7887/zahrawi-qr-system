@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}لوحة المدير{% endblock %}{% block content %}
+<section class="card"><div class="dashhead"><div><div class="eyebrow">لوحة خاصة</div><h1>إدارة التسجيلات</h1></div><span class="count">{{ total }} مسجل</span></div>
+<div class="actions"><a class="secondary linkbtn" href="{{ url_for('qr_code') }}">تحميل QR</a><a class="secondary linkbtn" href="{{ url_for('export_csv') }}">تصدير Excel / CSV</a>
+<form method="post" action="{{ url_for('admin_logout') }}"><button class="danger">تسجيل خروج</button></form></div>
+<div class="tablewrap"><table><thead><tr><th>الصورة</th><th>الاسم</th><th>القسم</th><th>المرحلة</th><th>وقت التسجيل</th><th>إجراء</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{% if s.photo_file %}<img class="student-photo" src="{{ url_for('static', filename='uploads/' + s.photo_file) }}" alt="صورة بموافقة الطالب">{% else %}—{% endif %}</td>
+<td>{{ s.full_name }}</td><td>{{ s.department }}</td><td>{{ s.stage }}</td><td>{{ s.created_at }}</td>
+<td><form method="post" action="{{ url_for('delete_student', student_id=s.id) }}" onsubmit="return confirm('تأكيد حذف السجل؟')"><button class="danger">حذف</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="muted center">لا توجد تسجيلات بعد.</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted small">بيانات الطلاب وصورهم خاصة؛ لا تشارك رابط لوحة الإدارة. فعّل HTTPS قبل نشر الموقع.</p>
+</section>{% endblock %}
